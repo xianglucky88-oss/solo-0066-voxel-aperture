@@ -1,3 +1,21 @@
+# Build outputs
+/bin/
+/build/
 /dist/
-/*.exe
 /voxel-aperture
+/*.exe
+
+# Go test, coverage, and profiling outputs
+*.test
+/coverage.out
+/coverage.html
+*.prof
+
+# Local environment files
+.env
+.env.*
+.envrc
+.envrc.local
+!.env.example
+!.env.sample
+!.env.template
