@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>球形探头路线规划</title>
+    <link rel="stylesheet" href="/style.css">
+  </head>
+  <body>
+    <header>
+      <div class="shell">
+        <h1>球形探头路线规划</h1>
+        <p>在单位体盒内规划球形探头的无碰撞最短路线，并沿累计里程浏览与拾取。</p>
+        <p><a href="/index.html">返回体素体绘制台</a></p>
+      </div>
+    </header>
+    <main class="shell">
+      <div class="toolbar">
+        <button id="demo" type="button">载入演示</button>
+        <button id="plan" type="button">规划路线</button>
+        <span id="status" role="status"></span>
+      </div>
+      <div class="layout">
+        <section aria-label="路线输入">
+          <details open>
+            <summary>路线请求 JSON</summary>
+            <label>
+              请求
+              <textarea id="request" rows="18" spellcheck="false"></textarea>
+            </label>
+            <label>
+              载入请求文件
+              <input type="file" id="json-file" accept=".json,application/json">
+            </label>
+          </details>
+        </section>
+        <section id="result" aria-label="规划与浏览结果" aria-live="polite">
+          <p>等待规划。先载入演示或编辑请求后点击「规划路线」。</p>
+        </section>
+      </div>
+    </main>
+    <script type="module" src="/route.js"></script>
+  </body>
+</html>
