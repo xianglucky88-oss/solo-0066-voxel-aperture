@@ -34,6 +34,31 @@ header p {
   color:#c6d0cc;
 }
 
+.index-header-row {
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:1rem;
+  flex-wrap:wrap;
+}
+
+.feature-link {
+  display:inline-block;
+  padding:.5em 1em;
+  border:1px solid var(--accent);
+  border-radius:.4rem;
+  color:var(--accent);
+  text-decoration:none;
+  font-weight:700;
+  white-space:nowrap;
+  background:rgba(170,200,255,.08);
+}
+
+.feature-link:hover {
+  background:var(--accent);
+  color:#102021;
+}
+
 .toolbar,.inline {
   display:flex;
   align-items:center;

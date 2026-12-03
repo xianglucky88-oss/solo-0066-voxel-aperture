@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>体窗 · 镂空展品双屏影子设计</title>
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/exhibit.css">
+  </head>
+  <body>
+    <header>
+      <div class="shell exhibit-header">
+        <div>
+          <h1>体窗 · 镂空展品双屏影子设计</h1>
+          <p>从 RAW 坯料中只保留原非零格，指定最低层底座并保证六面共面连通；沿 Y、X 两向分别照向 XZ、YZ 屏，求两面影子逐格吻合的最省料成品。</p>
+        </div>
+        <nav class="topnav">
+          <a href="/">体素绘制台</a>
+          <a href="/exhibit.html" aria-current="page">双屏影子</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="shell exhibit-main">
+      <div class="toolbar">
+        <button id="load-demo" type="button">载入示例坯料与两张样张</button>
+        <button id="solve" type="button" class="primary" disabled>求最省料方案</button>
+        <button id="download-raw" type="button" disabled>下载二值 RAW（255/0）</button>
+        <span id="status" role="status" aria-live="polite"></span>
+      </div>
+
+      <div id="no-solution" class="panel error-panel" hidden>
+        <h2>无解</h2>
+        <p id="no-solution-reason"></p>
+        <p class="hint">两张样张无法在“只保留 RAW 非零格、底座必留且整体共面连通”的条件下同时满足。请调整样张或坯料后重试；本页不提供成品下载。</p>
+      </div>
+
+      <section class="panel" id="step-blank">
+        <h2><span class="step-no">1</span>坯料尺寸与底座</h2>
+        <div class="dim-row">
+          <label class="dim">X（宽，≤4）
+            <input id="dim-x" type="number" min="1" max="4" step="1" value="4">
+          </label>
+          <label class="dim">Y（深，≤4）
+            <input id="dim-y" type="number" min="1" max="4" step="1" value="4">
+          </label>
+          <label class="dim">Z（层，≤8）
+            <input id="dim-z" type="number" min="1" max="8" step="1" value="8">
+          </label>
+          <label class="file-btn">载入 RAW 坯料（X·Y·Z 字节，X 最快、Y 次之、Z 最后）
+            <input id="raw-file" type="file" accept=".raw,.bin,application/octet-stream">
+          </label>
+        </div>
+        <p id="raw-info" class="hint">尚未载入 RAW。可点击上方“载入示例”快速体验，或选择本地 RAW 文件。</p>
+
+        <div class="blank-grid-wrap">
+          <div>
+            <h3>最低层 z=0：点击一个非零格指定必须保留的底座</h3>
+            <div id="base-grid" class="layer-grid base-grid" aria-label="最低层底座选择"></div>
+            <p id="base-info" class="hint">未指定底座。</p>
+          </div>
+          <div>
+            <h3>RAW 坯料分层览视（亮格为原非零）</h3>
+            <div id="layer-strip" class="layer-strip"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="step-screens">
+        <h2><span class="step-no">2</span>导入两张黑白样张 PNG</h2>
+        <p class="hint">PNG 像素尺寸必须与屏格数完全相同：XZ 屏为 X 像素宽 × Z 像素高，YZ 屏为 Y × Z；顶行对应最高 Z，横向坐标向右递增。黑格表示该列有料（影子为黑），白格表示无料。</p>
+        <div class="screen-cards">
+          <article class="screen-card">
+            <h3>XZ 屏 <span class="proj-tag">沿 Y 方向照射</span></h3>
+            <p class="expect">需要 PNG 尺寸：<output id="xz-expect">4 × 8</output> 像素（宽 X × 高 Z）</p>
+            <label class="file-btn">选择 XZ 样张 PNG
+              <input id="xz-file" type="file" accept="image/png,.png">
+            </label>
+            <p id="xz-file-info" class="hint">未导入。</p>
+            <div class="canvas-frame">
+              <canvas id="xz-target" width="240" height="480" aria-label="XZ 目标影子预览"></canvas>
+            </div>
+            <button id="xz-export" type="button" class="ghost" disabled>导出当前格序为精确尺寸 PNG</button>
+          </article>
+
+          <article class="screen-card">
+            <h3>YZ 屏 <span class="proj-tag">沿 X 方向照射</span></h3>
+            <p class="expect">需要 PNG 尺寸：<output id="yz-expect">4 × 8</output> 像素（宽 Y × 高 Z）</p>
+            <label class="file-btn">选择 YZ 样张 PNG
+              <input id="yz-file" type="file" accept="image/png,.png">
+            </label>
+            <p id="yz-file-info" class="hint">未导入。</p>
+            <div class="canvas-frame">
+              <canvas id="yz-target" width="240" height="480" aria-label="YZ 目标影子预览"></canvas>
+            </div>
+            <button id="yz-export" type="button" class="ghost" disabled>导出当前格序为精确尺寸 PNG</button>
+          </article>
+        </div>
+      </section>
+
+      <section class="panel" id="step-result" hidden>
+        <h2><span class="step-no">3</span>最省料成品与实际投影</h2>
+        <div class="result-summary">
+          <div class="metric"><span class="metric-value" id="m-cost">–</span><span class="metric-label">保留格数（用料）</span></div>
+          <div class="metric"><span class="metric-value" id="m-rawused">–</span><span class="metric-label">RAW 原非零格数</span></div>
+          <div class="metric"><span class="metric-value" id="m-time">–</span><span class="metric-label">求解耗时</span></div>
+          <div class="metric ok"><span class="metric-value">逐格吻合</span><span class="metric-label">两面实际影子与样张一致</span></div>
+        </div>
+
+        <div class="screen-cards result-cards">
+          <article class="screen-card">
+            <h3>成品实际投出的 XZ 影子 <span class="match" id="xz-match">✓ 与样张一致</span></h3>
+            <div class="canvas-frame">
+              <canvas id="xz-actual" aria-label="成品 XZ 实际影子"></canvas>
+            </div>
+          </article>
+          <article class="screen-card">
+            <h3>成品实际投出的 YZ 影子 <span class="match" id="yz-match">✓ 与样张一致</span></h3>
+            <div class="canvas-frame">
+              <canvas id="yz-actual" aria-label="成品 YZ 实际影子"></canvas>
+            </div>
+          </article>
+        </div>
+
+        <h3>成品体窗（每层 X×Y；亮实格为保留，◎ 为底座）</h3>
+        <div id="result-layers" class="layer-strip result-layers"></div>
+
+        <div class="download-row">
+          <button id="download-raw-2" type="button" class="primary">下载二值 RAW（原尺寸 · 原格序 · 保留=255 其余=0）</button>
+          <span class="hint" id="raw-download-name"></span>
+        </div>
+      </section>
+    </main>
+
+    <footer class="shell footer">
+      <p>规则：X、Y 各 ≤ 4 格，Z ≤ 8 层；仅可保留 RAW 中原来非零的格；最低层指定一个可用格为底座，其余保留格经共享面（六邻接）连到底座；黑=列中有料，白=列中无料。</p>
+    </footer>
+
+    <script type="module" src="/exhibit.js"></script>
+  </body>
+</html>
