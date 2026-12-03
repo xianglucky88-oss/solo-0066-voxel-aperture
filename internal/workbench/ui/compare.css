@@ -1,0 +1,234 @@
+/* compare.css — 矩形加权基准比对页专用样式（在 style.css 之上叠加） */
+.nav {
+  margin: 0 0 .4rem;
+  font-size: .95rem;
+}
+
+.compare-layout {
+  grid-template-columns: minmax(19rem, 1.05fr) minmax(0, 1.6fr);
+}
+
+.grid2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .8rem;
+}
+
+.varbar {
+  display: flex;
+  align-items: end;
+  gap: .7rem;
+  flex-wrap: wrap;
+  border: 1px dashed #43555a;
+  border-radius: .5rem;
+  padding: .7rem;
+  margin-bottom: 1rem;
+}
+
+.inline-label {
+  display: grid;
+  gap: .3rem;
+  margin: 0;
+  font-size: .9rem;
+}
+
+.rect-card {
+  border: 1px solid #43555a;
+  border-left-width: 4px;
+  border-radius: .5rem;
+  padding: .7rem .8rem;
+  margin-bottom: .7rem;
+  background: #132025;
+}
+
+.rect-card.role-test {
+  border-left-color: #ffcf6e;
+}
+
+.rect-card.role-ref {
+  border-left-color: #7fd1ff;
+}
+
+.rect-card h4 {
+  margin: 0 0 .5rem;
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  font-size: .95rem;
+}
+
+.rect-card h4 .role-tag {
+  font-size: .72rem;
+  padding: .1em .5em;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  opacity: .9;
+}
+
+.role-test .role-tag { color: #ffcf6e; }
+.role-ref .role-tag { color: #7fd1ff; }
+
+.rect-card .fields {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .45rem .6rem;
+}
+
+.rect-card .fields label {
+  margin: 0;
+  font-size: .78rem;
+  color: #c6d0cc;
+  display: grid;
+  gap: .2rem;
+}
+
+.rect-card .fields input {
+  padding: .3em .5em;
+  font-size: .85rem;
+}
+
+.rect-card .card-actions {
+  margin-top: .5rem;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.mini-btn {
+  font-size: .8rem;
+  padding: .25em .7em;
+}
+
+.budget {
+  font-variant-numeric: tabular-nums;
+  color: #c6d0cc;
+  font-size: .9rem;
+}
+
+.budget.over {
+  color: #ffb9a7;
+  font-weight: 700;
+}
+
+.status-msg {
+  color: #cfe3d8;
+}
+
+.status-msg.error {
+  color: #ffb9a7;
+}
+
+/* 结果区 */
+.metric-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: .8rem;
+  margin: .8rem 0 1.1rem;
+}
+
+.metric {
+  border: 1px solid #43555a;
+  border-radius: .6rem;
+  padding: .8rem 1rem;
+  background: #132025;
+}
+
+.metric .k {
+  font-size: .8rem;
+  color: #c6d0cc;
+}
+
+.metric .v {
+  font-size: 1.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  margin-top: .15rem;
+  word-break: break-all;
+}
+
+.metric .v.pos { color: #8be0a4; }
+.metric .v.neg { color: #ffb9a7; }
+
+.canvas-wrap {
+  border: 1px solid #43555a;
+  border-radius: .6rem;
+  padding: .6rem;
+  background: #0e171b;
+  margin-bottom: 1rem;
+}
+
+#frame-canvas {
+  width: 100%;
+  height: auto;
+  border-radius: .35rem;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+  margin-top: .5rem;
+  font-size: .82rem;
+  color: #c6d0cc;
+}
+
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+}
+
+.legend i {
+  width: .9rem;
+  height: .9rem;
+  border-radius: .2rem;
+  display: inline-block;
+}
+
+.weight-bar {
+  position: relative;
+  height: .55rem;
+  background: #0e171b;
+  border: 1px solid #33434a;
+  border-radius: 999px;
+  margin: .25rem 0 .45rem;
+  overflow: visible;
+}
+
+.weight-bar > i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #6fb7ff, #aac8ff);
+}
+
+.weight-bar .cap {
+  position: absolute;
+  top: -.2rem;
+  bottom: -.2rem;
+  width: 2px;
+  background: #ffcf6e;
+  opacity: .85;
+}
+
+.detail-table td.num,
+.detail-table th.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.hint {
+  color: #c6d0cc;
+  font-size: .92rem;
+}
+
+.json-out {
+  width: 100%;
+  min-height: 12rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: .78rem;
+}
+
+@media (max-width: 900px) {
+  .compare-layout { grid-template-columns: 1fr; }
+  .rect-card .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

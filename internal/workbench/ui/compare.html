@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>矩形加权基准比对 · 体窗</title>
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/compare.css">
+  </head>
+  <body>
+    <header>
+      <div class="shell">
+        <p class="nav"><a href="/">← 返回体窗主台</a></p>
+        <h1>矩形加权基准比对</h1>
+        <p>同一份 RAW 上选一个待测矩形与 2–6 个参考矩形，各自设置视角、Z 裁切与吸收倍率；
+          像素中心射线按裁后三线性标量光程积分取负指数，再以格间独立的误差方差做一阶传播，
+          求满足权重和为 1、每项 ≤ 1/2 的最小方差权重（同方差取平方和最小）。</p>
+      </div>
+    </header>
+    <main class="shell">
+      <div class="toolbar">
+        <button id="demo" type="button">载入内置演示</button>
+        <button id="run" type="button">运行比对</button>
+        <button id="save" type="button" disabled>下载结果 JSON</button>
+        <span id="status" role="status"></span>
+      </div>
+      <div class="layout compare-layout">
+        <section aria-label="输入">
+          <h2>输入配置</h2>
+          <div class="grid2">
+            <label>画幅分辨率 N（32–320，方图）
+              <input id="resolution" type="number" min="32" max="320" step="1" required>
+            </label>
+            <label>RAW 尺寸 X×Y×Z（每轴 2–80）
+              <input id="sizes" type="text" spellcheck="false" value="38,38,38">
+            </label>
+          </div>
+          <label>载入 U8 RAW（字节数须等于尺寸乘积；格序 X 最快、Y 次之、Z 最后）
+            <input type="file" id="media" accept=".raw,.bin,application/octet-stream">
+          </label>
+          <div class="varbar">
+            <label class="inline-label">方差场
+              <select id="varmode">
+                <option value="keep">沿用请求中的 variances</option>
+                <option value="smooth">确定性平滑场</option>
+                <option value="uniform">均匀常量</option>
+                <option value="sparse">稀疏非零（约 15%）</option>
+                <option value="zero">全零（检验权重平方和 tie-break）</option>
+              </select>
+            </label>
+            <label class="inline-label">尺度
+              <input id="varscale" type="number" min="0" step="0.001" value="0.004" style="width:7rem">
+            </label>
+            <button id="rebuild-var" type="button">重建方差</button>
+          </div>
+
+          <h3>待测矩形（1 个）</h3>
+          <div id="test-card" class="rect-card role-test"></div>
+          <h3>参考矩形（2–6 个）</h3>
+          <div id="ref-cards"></div>
+          <div class="toolbar" style="margin-block:.4rem">
+            <button id="add-ref" type="button">＋ 添加参考矩形</button>
+            <span id="budget" class="budget"></span>
+          </div>
+
+          <details>
+            <summary>高级 JSON 输入 / 输出请求</summary>
+            <label>处理请求（可直接粘贴 / 编辑）
+              <textarea id="request" rows="12" spellcheck="false"></textarea>
+            </label>
+            <label>载入请求文件
+              <input type="file" id="json-file" accept=".json,application/json">
+            </label>
+          </details>
+        </section>
+
+        <section id="result" aria-label="处理结果">
+          <h2>比对结果</h2>
+          <p class="hint">载入演示并运行后，这里给出权重、有符号差值与一阶标准差。</p>
+        </section>
+      </div>
+    </main>
+    <script type="module" src="/compare.js"></script>
+  </body>
+</html>

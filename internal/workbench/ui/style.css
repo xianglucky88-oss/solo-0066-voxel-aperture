@@ -34,6 +34,20 @@ header p {
   color:#c6d0cc;
 }
 
+.nav {
+  margin:0 0 .4rem;
+  font-size:.95rem;
+}
+
+.nav a {
+  font-weight:600;
+  text-decoration:none;
+}
+
+.nav a:hover {
+  text-decoration:underline;
+}
+
 .toolbar,.inline {
   display:flex;
   align-items:center;
