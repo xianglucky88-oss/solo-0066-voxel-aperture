@@ -159,3 +159,48 @@ output {
     grid-template-columns:1fr;
   }
 }
+
+#cleanup {
+  margin-top:1.2rem;
+}
+
+.frame {
+  border:1px solid #43555a;
+  border-radius:.5rem;
+  padding:.7rem;
+  background:#10191d;
+}
+
+.stage {
+  position:relative;
+  touch-action:none;
+  cursor:crosshair;
+  border:1px solid #43555a;
+  border-radius:.35rem;
+  overflow:hidden;
+}
+
+.stage img {
+  display:block;
+  width:100%;
+  height:auto;
+  background:#10191d;
+  user-select:none;
+  pointer-events:none;
+}
+
+.stage.stale img {
+  opacity:.55;
+  filter:grayscale(.6);
+}
+
+.stage .box {
+  position:absolute;
+  border:2px solid var(--accent);
+  background:rgba(170,200,255,.12);
+  pointer-events:none;
+}
+
+.muted {
+  color:#a8b6b2;
+}

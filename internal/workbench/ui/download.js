@@ -15,3 +15,10 @@ export function fileLink(name, data, mime, label) {
   link.textContent = label;
   return link;
 }
+export function rawLink(label = '下载当前 RAW') {
+  const link = document.createElement('a');
+  link.download = 'sample.raw';
+  link.href = '/api/sample.raw';
+  link.textContent = label;
+  return link;
+}

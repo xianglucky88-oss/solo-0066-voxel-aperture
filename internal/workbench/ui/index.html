@@ -10,26 +10,29 @@
     <header>
       <div class="shell">
         <h1>体窗 · 体素体绘制台</h1>
-        <p>给标量体数据设置切面、视角和传递函数，检查投影和探针的沿程密度。</p>
+        <p>给标量体数据设置切面、视角和传递函数，检查投影和探针的沿程密度，并对二值体做清理预览。</p>
       </div>
     </header>
     <main class="shell">
       <div class="toolbar">
         <button id="demo" type="button">载入演示</button>
-        <button form="controls" id="run">运行处理</button>
+        <button form="controls" id="run">载入样品</button>
+        <button id="undo" type="button" disabled>撤销</button>
+        <button id="redo" type="button" disabled>重做</button>
         <button id="save" type="button" disabled>下载结果</button>
         <span id="status" role="status"></span>
       </div>
       <div class="layout">
         <section aria-label="输入">
           <form id="controls"></form>
+          <p class="muted">调整投影、切片和探针时会重新渲染当前样品（包括已确认的清理结果），不会改写历史。</p>
           <div id="asset">
             <label>载入 U8 RAW（尺寸取自当前请求）<input type="file" id="media" accept=".raw,.bin,application/octet-stream"></label>
           </div>
           <details>
             <summary>高级 JSON 输入</summary>
             <label>
-              处理请求
+              请求（清洗框的取景在“清理预览”中设置）
               <textarea id="request" rows="10" spellcheck="false"></textarea>
             </label>
             <label>
@@ -42,6 +45,8 @@
           <p>等待处理结果</p>
         </section>
       </div>
+      <section id="cleanup" aria-label="清理预览" hidden>
+      </section>
     </main>
     <script type="module" src="/app.js"></script>
   </body>

@@ -4,12 +4,30 @@ export async function get(path, init) {
   if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
   return data;
 }
-export function run(input) {
-  return get('/api/run', {
+export function post(path, body) {
+  return get(path, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json'
     },
-    body: JSON.stringify(input)
+    body: JSON.stringify(body)
   });
+}
+export function loadSample(input) {
+  return post('/api/sample', input);
+}
+export function updateView(view) {
+  return post('/api/view', view);
+}
+export function undo() {
+  return post('/api/undo', {});
+}
+export function redo() {
+  return post('/api/redo', {});
+}
+export function previewCleanup(body) {
+  return post('/api/cleanup/preview', body);
+}
+export function confirmCleanup(body) {
+  return post('/api/cleanup/confirm', body);
 }

@@ -1,4 +1,4 @@
-export function bindAsset(target, read, set, process, report) {
+export function bindAsset(target, read, set, report, reload) {
   const input = target.querySelector('input');
   input.addEventListener('change', async () => {
     const file = input.files[0];
@@ -10,12 +10,10 @@ export function bindAsset(target, read, set, process, report) {
       const bytes = new Uint8Array(await file.arrayBuffer());
       let binary = '';
       for (let i = 0; i < bytes.length; i += 8192) binary += String.fromCharCode(...bytes.subarray(i, i + 8192));
-      const updated = {
+      await reload({
         ...request,
         voxels: btoa(binary)
-      };
-      set(updated);
-      await process(updated);
+      });
     } catch (error) {
       report(error);
     } finally {
