@@ -18,6 +18,42 @@
 
     `GET /api/demo` 获取完整示例输入；`POST /api/run` 接受相同 JSON 结构并返回处理结果。浏览器中的高级输入可以粘贴或载入该结构。所有处理状态在请求或页面中，重启服务无需迁移数据。
 
+## 贴装核验
+
+打开 `http://127.0.0.1:8166/stamp.html`，或用 `GET /api/stamp-demo` 取示例、`POST /api/stamp` 提交核验。RAW 的非零格是等大实心立方体；只把与**外界连通空气**共享面的格面算作外壳（封闭内空腔不计入）。空气按共享面泛洪。
+
+请求结构：
+
+```json
+{
+  "size": [2, 2, 1],
+  "voxels": "Base64 的 U8 字节，非零即实心",
+  "groups": [
+    {
+      "id": "G1",
+      "pieces": [
+        {
+          "id": "G1-原片",
+          "cells": [
+            {"id": "t1", "p": [0, 0], "at": [0, 0, 0], "face": "+z"}
+          ],
+          "edges": [{"a": "t1", "b": "t2", "fold": "flat"}]
+        },
+        {"id": "G1-备片", "spare": true, "cells": [], "edges": []}
+      ]
+    }
+  ]
+}
+```
+
+- 每组第一件是原片，其余为备片（`"spare": true`），贴装时每组恰好选一件。
+- 纸格 `p` 是印刷面朝上时的单位方格坐标；`edges` 的 `fold` 取 `flat`（保持平直）、`outer`（直角、印刷面在外侧＝凸棱）、`inner`（直角、印刷面在内侧＝凹棱）。
+- 纸格可选 `at`（原格坐标）与 `face`（`-x/+x/-y/+y/-z/+z`）把它钉到指定外露面，两者必须同时给出。
+- 验件按折好的形状进行：整片只允许平移和转动、印刷面朝外，所有外露格面必须恰好各贴一次。求解器在全部合格装法中选择**换片（备片）数量最少**的一种。
+- 约束：外露格面最多 64 个、备片最多 16 件。
+- 响应含 `feasible`、`faceCount`、`spareUsed`、`spares`（用到的备片）、每个纸格的贴位 `placement`，以及可下载的等轴测贴装图 `diagram`（PNG，Base64）。无合格装法时 `feasible` 为 `false` 并给出原因。
+
+
 ## 平台
 
 Linux、macOS 与 Windows 上均可直接运行 `go build .`。如果从其他系统为 Linux x86-64 创建可执行文件，可在 POSIX Shell 中执行 `CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build .`。同一源码支持 ARM64，把 `GOARCH` 改为 `arm64` 即可。

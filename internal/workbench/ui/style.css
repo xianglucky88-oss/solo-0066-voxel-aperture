@@ -159,3 +159,36 @@ output {
     grid-template-columns:1fr;
   }
 }
+
+.tabs {
+  display:flex;
+  gap:.5rem;
+  margin-top:.8rem;
+}
+
+.tabs a {
+  padding:.35rem .9rem;
+  border:1px solid #59696e;
+  border-radius:.35rem;
+  text-decoration:none;
+  color:var(--accent);
+  background:#10191d;
+}
+
+.tabs a.active {
+  background:var(--accent);
+  color:#102021;
+  font-weight:700;
+}
+
+.hint {
+  color:#9fb0ac;
+  font-size:.85rem;
+  border-top:1px solid #43555a;
+  padding-top:.7rem;
+}
+
+h4 {
+  margin:.8rem 0 .3rem;
+  color:var(--accent);
+}

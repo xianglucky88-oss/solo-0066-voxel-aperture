@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>贴装核验 · 体窗</title>
+    <link rel="stylesheet" href="/style.css">
+  </head>
+  <body>
+    <header>
+      <div class="shell">
+        <h1>贴装核验 · 裁片能否贴满外壳</h1>
+        <p>RAW 非零格为等大实心立方体，只贴与外界连通空气相接的格面。按折好的形状验件，外露格面恰好各贴一次，并选出换片最少的装法。</p>
+        <nav class="tabs">
+          <a href="/">体绘制</a>
+          <a href="/stamp.html" class="active">贴装核验</a>
+        </nav>
+      </div>
+    </header>
+    <main class="shell">
+      <div class="toolbar">
+        <button id="stamp-demo" type="button">载入贴装演示</button>
+        <button id="stamp-run" type="button">核验装法</button>
+        <button id="stamp-save" type="button" disabled>下载贴装图</button>
+        <button id="stamp-json" type="button" disabled>下载结果 JSON</button>
+        <span id="stamp-status" role="status"></span>
+      </div>
+      <div class="layout">
+        <section aria-label="贴装输入">
+          <label>
+            载入 U8 RAW（尺寸取自 JSON 的 size）
+            <input type="file" id="stamp-raw" accept=".raw,.bin,application/octet-stream">
+          </label>
+          <details open>
+            <summary>贴装请求 JSON</summary>
+            <label>
+              请求（size / voxels / groups）
+              <textarea id="stamp-request" rows="22" spellcheck="false"></textarea>
+            </label>
+            <label>
+              载入请求文件
+              <input type="file" id="stamp-file" accept=".json,application/json">
+            </label>
+          </details>
+          <p class="hint">折法 fold：flat 平直、outer 直角印刷在外（凸棱）、inner 直角印刷在内（凹棱）。纸格可选 at 与 face 指定原格坐标和面朝向，二者需同时给出。</p>
+        </section>
+        <section id="stamp-result" aria-label="核验结果" aria-live="polite">
+          <p>等待核验结果</p>
+        </section>
+      </div>
+    </main>
+    <script type="module" src="/stamp.js"></script>
+  </body>
+</html>
