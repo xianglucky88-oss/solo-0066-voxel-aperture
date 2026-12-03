@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>体窗 · 三投影基准点核对</title>
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/crosscheck.css">
+  </head>
+  <body>
+    <header>
+      <div class="shell cc-header">
+        <div>
+          <h1>体窗 · 三投影基准点核对</h1>
+          <p>输入样品中至多 12 个单位体盒坐标与三张正交投影（各自带取景、Z 裁切、吸收合成设置）上至多 6 个未标注标记；按画幅、闭合保留体与点前段透射率判定可见性，先最大化确认点数，再最小化认领距离平方和，并区分所有最优方案共有的关联与仅部分最优出现的关联。</p>
+        </div>
+        <nav class="topnav">
+          <a href="/">体素绘制台</a>
+          <a href="/crosscheck.html" aria-current="page">三投影核对</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="shell">
+      <div class="toolbar">
+        <button id="load-demo" type="button">载入示例核对单</button>
+        <button id="run" type="button" class="primary">运行核对</button>
+        <button id="download" type="button" disabled>下载结果 JSON</button>
+        <span id="status" role="status" aria-live="polite"></span>
+      </div>
+
+      <div class="cc-layout">
+        <aside class="cc-input">
+          <section class="panel">
+            <h2>核对参数</h2>
+            <div class="param-row">
+              <label>透射率阈值
+                <input id="threshold" type="number" min="0" max="1" step="0.01" value="0.01">
+              </label>
+              <label>标记容差（像素）
+                <input id="tolerance" type="number" min="0" step="0.5" value="8">
+              </label>
+            </div>
+            <p class="hint">点前段透射率 T 按现有吸收模式在完整点前段中点取样、整段积分；T ≥ 阈值才算该图可见。零长度段视为全透。</p>
+          </section>
+
+          <section class="panel">
+            <h2>基准点（单位体盒坐标，最多 12 个）</h2>
+            <div id="points-editor" class="points-editor"></div>
+            <button id="add-point" type="button" class="ghost">添加基准点</button>
+          </section>
+
+          <section class="panel">
+            <h2>高级 JSON 输入</h2>
+            <p class="hint">结构化编辑会同步到这里；也可直接粘贴完整请求后点“应用 JSON”。每张图的传递函数 <code>palette</code> 与体数据 <code>voxels</code> 在此维护。</p>
+            <textarea id="json-editor" rows="12" spellcheck="false"></textarea>
+            <div class="inline">
+              <button id="apply-json" type="button" class="ghost">应用 JSON 并刷新表单</button>
+            </div>
+          </section>
+        </aside>
+
+        <section class="cc-views" aria-label="三张投影图与标记">
+          <div id="view-cards" class="view-cards"></div>
+          <p class="hint">在每张图上<strong>点击</strong>即可按连续像素坐标（左上原点、向右向下）添加标记；标记坐标也可在图卡下方精确编辑。投影十字为基准点位置，圆环为输入标记；绿实线=所有最优共有，橙虚线=仅部分最优出现，细橙点线=备选最优关联。</p>
+        </section>
+      </div>
+
+      <section id="result" class="cc-result" hidden>
+        <h2>核对结果</h2>
+        <div class="metric-row">
+          <div class="metric"><span class="metric-value" id="m-confirmed">–</span><span class="metric-label">确认点数 / 输入点数</span></div>
+          <div class="metric"><span class="metric-value" id="m-cost">–</span><span class="metric-label">最优距离平方和（px²）</span></div>
+          <div class="metric common"><span class="metric-value" id="m-common">–</span><span class="metric-label">所有最优共有关联</span></div>
+          <div class="metric partial"><span class="metric-value" id="m-partial">–</span><span class="metric-label">部分最优出现关联</span></div>
+        </div>
+        <p id="ambiguity-note" class="hint"></p>
+
+        <h3>逐点可见性</h3>
+        <div id="visibility-table" class="scroll"></div>
+
+        <h3>关联分类：按点 · 图 · 标记</h3>
+        <div class="inline">
+          <label class="filter-label">筛选
+            <select id="edge-filter">
+              <option value="all">全部合格关联</option>
+              <option value="common">仅共有</option>
+              <option value="partial">仅部分最优</option>
+              <option value="unused">仅未入最优</option>
+            </select>
+          </label>
+          <span class="legend">
+            <span class="badge badge-common">共有</span> 每个最优方案都包含
+            <span class="badge badge-partial">部分</span> 只在部分最优方案中出现
+            <span class="badge badge-unused">未入最优</span> 距离合格但最优解不认领
+          </span>
+        </div>
+        <div id="edges-table" class="scroll"></div>
+      </section>
+    </main>
+
+    <footer class="shell footer">
+      <p>规则：点须落在画幅（含左上边、不含右下边）与闭合保留体（0≤x,y≤1，0≤z≤Z 裁切比例）内且点前段透射率达标；确认点须在至少两张图可见，并在每张可见图各认领一个容差内标记，每个标记最多被认领一次。先最大化确认点数，再最小化关联像素距离平方和。</p>
+    </footer>
+
+    <script type="module" src="/crosscheck.js"></script>
+  </body>
+</html>
