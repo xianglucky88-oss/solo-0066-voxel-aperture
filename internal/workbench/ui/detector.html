@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>体窗 · 探测器实拍与预报对照</title>
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/detector.css">
+  </head>
+  <body>
+    <header>
+      <div class="shell">
+        <h1>体窗 · 探测器实拍与预报对照</h1>
+        <p>同尺寸 uint16 样品 / 暗场 / 空束、双凸四边形标定、Z 裁切透射积分与同行收集交换；点取像素查看浮点预报和残差。</p>
+      </div>
+    </header>
+    <main class="shell detector-layout">
+      <section class="panel input-panel" aria-label="对照输入">
+        <div class="toolbar detector-toolbar">
+          <button id="demoBtn" type="button">载入演示</button>
+          <button id="runBtn" class="primary" type="submit" form="detectorForm">运行对照</button>
+          <button id="downloadJsonBtn" type="button" disabled>下载结果 JSON</button>
+          <a class="link-button" href="/volume.html">原体绘制台</a>
+          <span id="status" class="status" role="status">正在载入演示…</span>
+        </div>
+
+        <form id="detectorForm">
+          <fieldset>
+            <legend>探测器图像</legend>
+            <div class="grid-2">
+              <label>宽度 W（列）
+                <input id="width" name="width" type="number" min="1" max="16384" step="1" value="24" required>
+              </label>
+              <label>高度 H（行）
+                <input id="height" name="height" type="number" min="1" max="16384" step="1" value="24" required>
+              </label>
+            </div>
+            <label>uint16 字节序
+              <select id="endian">
+                <option value="little">小端 Little-Endian（Linux/x86 RAW 默认）</option>
+                <option value="big">大端 Big-Endian</option>
+              </select>
+            </label>
+            <label>样品图 sample（按行 uint16）
+              <input id="sampleFile" type="file" accept=".raw,.bin,application/octet-stream">
+              <span id="sampleFileStatus" class="file-status">未选择文件，使用演示/JSON 内嵌数据</span>
+            </label>
+            <label>暗场图 dark
+              <input id="darkFile" type="file" accept=".raw,.bin,application/octet-stream">
+              <span id="darkFileStatus" class="file-status">未选择文件，使用演示/JSON 内嵌数据</span>
+            </label>
+            <label>空束图 blank
+              <input id="blankFile" type="file" accept=".raw,.bin,application/octet-stream">
+              <span id="blankFileStatus" class="file-status">未选择文件，使用演示/JSON 内嵌数据</span>
+            </label>
+          </fieldset>
+
+          <fieldset>
+            <legend>两面标定四角（顺序：左上、右上、左下、右下）</legend>
+            <div class="cal-scroll">
+              <table class="cal-table">
+                <thead>
+                  <tr><th>面</th><th>角序</th><th>X</th><th>Y</th><th>Z</th></tr>
+                </thead>
+                <tbody id="calRows"></tbody>
+              </table>
+            </div>
+            <p class="hint">绕行顺序 TL → TR → BR → BL 须为严格凸四边形；近端所有 Z &gt; 1，远端所有 Z &lt; 0。标定无效时不会覆盖上一次有效画面。</p>
+          </fieldset>
+
+          <fieldset>
+            <legend>曝光透射与收集交换</legend>
+            <label>交换概率 q（0 ≤ q ≤ 0.5）
+              <div class="range-row">
+                <input id="q" type="range" min="0" max="0.5" step="0.001" value="0.12">
+                <output id="qOut" class="number-output">0.120</output>
+              </div>
+            </label>
+            <label>衰减标量 k（衰减系数 = k × 密度）
+              <input id="attenuation" type="number" min="0" step="0.1" value="10">
+            </label>
+            <div class="grid-2">
+              <label>Z 裁切下限
+                <input id="zMin" type="number" step="0.01" value="0">
+              </label>
+              <label>Z 裁切上限
+                <input id="zMax" type="number" step="0.01" value="1">
+              </label>
+            </div>
+            <label>可选密度 U8 RAW（格序 X 最快、Y 次之、Z 最后）
+              <input id="densityFile" type="file" accept=".raw,.bin,application/octet-stream">
+              <span id="densityFileStatus" class="file-status">未选择；演示使用内置 16³ phantom 密度</span>
+            </label>
+            <div class="grid-3">
+              <label>密度 X<input id="densityX" type="number" min="1" step="1" value="16"></label>
+              <label>密度 Y<input id="densityY" type="number" min="1" step="1" value="16"></label>
+              <label>密度 Z<input id="densityZ" type="number" min="1" step="1" value="16"></label>
+            </div>
+            <p class="hint">不提供密度场时所有射线按空射线处理，初始曝光取 1。采样沿用原中点步距。</p>
+          </fieldset>
+
+          <details class="json-details">
+            <summary>高级 JSON 请求 / 载入 JSON 文件</summary>
+            <label>请求 JSON（图片可为 Base64 uint16 RAW 或 uint16 数组）
+              <textarea id="jsonRequest" rows="12" spellcheck="false" placeholder='{"width":24,"height":24,"sample":"...","dark":"...","blank":"...","near":[[...]],"far":[[...]],"q":0.12}'></textarea>
+            </label>
+            <div class="toolbar">
+              <button id="parseJsonBtn" type="button">解析 JSON 并填入表单</button>
+              <input id="jsonFile" type="file" accept=".json,application/json">
+            </div>
+          </details>
+        </form>
+      </section>
+
+      <section class="panel result-panel" aria-label="对照结果" aria-live="polite">
+        <div id="resultSummary" class="summary">
+          <h2>对照画面</h2>
+          <p id="summaryText">正在请求内置演示…</p>
+          <div id="legend" class="legend">
+            <span><i class="swatch swatch-missing"></i>缺测</span>
+            <span><i class="swatch swatch-gray"></i>透射/预报 0→1</span>
+            <span><i class="swatch swatch-residual"></i>残差蓝负 / 白零 / 红正</span>
+          </div>
+        </div>
+
+        <div class="canvas-grid">
+          <figure class="canvas-card">
+            <figcaption>实拍校正 <code>(样品−暗场)/(空束−暗场)</code></figcaption>
+            <canvas id="observedCanvas" class="detector-canvas" aria-label="实拍校正图，点击查看像素"></canvas>
+          </figure>
+          <figure class="canvas-card">
+            <figcaption>预报 <code>最终收集概率汇总</code></figcaption>
+            <canvas id="forecastCanvas" class="detector-canvas" aria-label="预报图，点击查看像素"></canvas>
+          </figure>
+          <figure class="canvas-card">
+            <figcaption>残差 <code>实拍 − 预报</code></figcaption>
+            <canvas id="residualCanvas" class="detector-canvas" aria-label="残差图，点击查看像素"></canvas>
+          </figure>
+        </div>
+
+        <div id="probe" class="probe" role="status">点击任一画面中的像素，这里会显示浮点预报和可用残差。</div>
+        <div class="toolbar result-actions">
+          <button id="downloadPngBtn" type="button" disabled>下载三图组合 PNG</button>
+          <button id="copyProbeBtn" type="button" disabled>复制点取数值</button>
+        </div>
+      </section>
+    </main>
+    <script src="/detector.js"></script>
+  </body>
+</html>
