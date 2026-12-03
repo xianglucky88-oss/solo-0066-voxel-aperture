@@ -19,5 +19,11 @@ func validate(r request) error {
 			return fmt.Errorf("探针像素坐标必须归一化")
 		}
 	}
-	return validatePalette(r.Palette)
+	if err := validatePalette(r.Palette); err != nil {
+		return err
+	}
+	if r.Ballast != nil {
+		return validateBallast(r.Ballast)
+	}
+	return nil
 }

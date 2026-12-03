@@ -5,6 +5,8 @@ import { status } from './status.js';
 import { download } from './download.js';
 import { present } from './result.js';
 import { bindAsset } from './asset.js';
+import { setPath } from './path.js';
+import { seedBallast } from './ballast.js';
 const byId = id => document.getElementById(id);
 const form = byId('controls');
 const save = byId('save');
@@ -13,14 +15,18 @@ const message = status(byId('status'));
 const report = error => message(error.message, true);
 const setFields = mount(form, (key, value) => {
   try {
-    edit.write({
-      ...edit.read(),
-      [key]: value
-    });
+    edit.write(withBallast(setPath(edit.read(), key, value)));
   } catch (error) {
     report(error);
   }
 });
+function withBallast(input) {
+  if (input.ballast && !input.ballast.slots && !input.ballast.weights) {
+    const seeded = seedBallast(input);
+    if (seeded) return setPath(setPath(input, 'ballast.slots', seeded.slots), 'ballast.weights', seeded.weights);
+  }
+  return input;
+}
 const edit = editor(byId('request'), byId('json-file'), setFields, report);
 const set = value => {
   edit.write(value);
@@ -64,7 +70,9 @@ async function reset() {
 form.addEventListener('submit', event => {
   event.preventDefault();
   try {
-    process(edit.read());
+    const input = withBallast(edit.read());
+    if (JSON.stringify(input) !== JSON.stringify(edit.read())) edit.write(input);
+    process(input);
   } catch (error) {
     report(error);
   }

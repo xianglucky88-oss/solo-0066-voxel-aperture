@@ -146,6 +146,12 @@ a {
   overflow:auto;
 }
 
+.ballast {
+  margin-top:1.4rem;
+  border-top:1px solid #43555a;
+  padding-top:.4rem;
+}
+
 .error {
   color:#ffb9a7;
 }

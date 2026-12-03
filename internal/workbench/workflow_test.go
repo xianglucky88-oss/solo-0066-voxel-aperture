@@ -54,3 +54,34 @@ func TestInterpolationAndClip(t *testing.T) {
 		t.Fatalf("wrong clipped projection: %v", p)
 	}
 }
+
+func TestBallastHTTP(t *testing.T) {
+	req := demo()
+	body, err := json.Marshal(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	response := httptest.NewRecorder()
+	Handler().ServeHTTP(response, httptest.NewRequest(http.MethodPost, "/api/run", bytes.NewReader(body)))
+	if response.Code != 200 {
+		t.Fatalf("ballast run: HTTP %d %s", response.Code, response.Body)
+	}
+	var out result
+	if err := json.NewDecoder(response.Body).Decode(&out); err != nil {
+		t.Fatal(err)
+	}
+	if out.Ballast == nil || !out.Ballast.Feasible {
+		t.Fatalf("expected feasible ballast, got %+v", out.Ballast)
+	}
+	if len(out.Ballast.Poses) != 5 {
+		t.Fatalf("expected 5 poses, got %d", len(out.Ballast.Poses))
+	}
+	for _, pose := range out.Ballast.Poses {
+		if !bytes.HasPrefix(pose.Section, []byte{137, 80, 78, 71}) {
+			t.Fatalf("pose %s: bad section PNG", pose.Name)
+		}
+	}
+	if len(out.Ballast.Slots) == 0 {
+		t.Fatal("no slot assignment")
+	}
+}

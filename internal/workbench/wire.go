@@ -11,10 +11,12 @@ type request struct {
 	Resolution int        `json:"resolution"`
 	Density    float64    `json:"density"`
 	Probe      [2]float64 `json:"probe"`
+	Ballast    *Ballast   `json:"ballast,omitempty"`
 }
 type result struct {
-	Render    []byte   `json:"render"`
-	Slice     []byte   `json:"slice"`
-	Histogram [16]int  `json:"histogram"`
-	Probe     []Sample `json:"probe"`
+	Render    []byte         `json:"render"`
+	Slice     []byte         `json:"slice"`
+	Histogram [16]int        `json:"histogram"`
+	Probe     []Sample       `json:"probe"`
+	Ballast   *BallastReport `json:"ballast,omitempty"`
 }
