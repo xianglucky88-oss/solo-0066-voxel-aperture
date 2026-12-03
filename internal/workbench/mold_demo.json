@@ -1,0 +1,24 @@
+{
+  "x": 4,
+  "z": 6,
+  "raw": "AAAAAAD//wAA//8AAP//AAD//wAAAAAA",
+  "threshold": 1,
+  "margin": {
+    "xNeg": 0,
+    "xPos": 0,
+    "zNeg": 0,
+    "zPos": 0
+  },
+  "forbidden": [
+    {
+      "dir": "V",
+      "a": 3,
+      "b": 1
+    },
+    {
+      "dir": "V",
+      "a": 3,
+      "b": 3
+    }
+  ]
+}

@@ -1,0 +1,369 @@
+/* 两片直抽模页面专属样式（复用 style.css 的暗色基底） */
+
+.mold-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.topnav {
+  display: flex;
+  gap: .8rem;
+  flex-wrap: wrap;
+}
+
+.topnav a {
+  border: 1px solid #59696e;
+  border-radius: 999px;
+  padding: .35em .9em;
+  text-decoration: none;
+  color: #cfe0ff;
+  background: #10191d;
+  font-size: .92rem;
+}
+
+.topnav a[aria-current="page"] {
+  background: var(--accent, #aac8ff);
+  color: #102021;
+  border-color: var(--accent, #aac8ff);
+  font-weight: 700;
+}
+
+.mold-main {
+  display: grid;
+  gap: 1.1rem;
+}
+
+.panel h2 {
+  margin-top: 0;
+  font-size: 1.25rem;
+}
+
+.step-no {
+  display: inline-grid;
+  place-items: center;
+  width: 1.7em;
+  height: 1.7em;
+  border-radius: 50%;
+  background: var(--accent, #aac8ff);
+  color: #102021;
+  font-size: .95rem;
+  margin-right: .45em;
+}
+
+.dim-row,
+.margin-row,
+.crop-row,
+.mark-row {
+  display: flex;
+  align-items: flex-end;
+  gap: .8rem;
+  flex-wrap: wrap;
+  margin-block: .7rem;
+}
+
+.dim {
+  display: grid;
+  gap: .3rem;
+  margin: 0;
+  font-size: .9rem;
+  color: #c6d0cc;
+}
+
+.dim.small input {
+  width: 5.5rem;
+}
+
+.file-btn {
+  position: relative;
+  display: inline-grid;
+  gap: .3rem;
+  margin: 0;
+  padding: .55em .9em;
+  border: 1px dashed #6d8087;
+  border-radius: .45rem;
+  cursor: pointer;
+  color: #e8efea;
+  background: #10191d;
+  font-size: .92rem;
+  max-width: 100%;
+}
+
+.file-btn input[type="file"] {
+  width: 100%;
+  font-size: .85rem;
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+
+.group-label {
+  color: #c6d0cc;
+  font-size: .92rem;
+  align-self: center;
+}
+
+button.primary,
+#solve,
+#verify,
+#download-low,
+#download-high {
+  background: var(--accent, #aac8ff);
+  color: #102021;
+  font-weight: 700;
+}
+
+button.ghost {
+  background: transparent;
+  color: var(--accent, #aac8ff);
+}
+
+.grid-frame {
+  overflow: auto;
+  border: 1px solid #33444a;
+  border-radius: .55rem;
+  background: #0c1519;
+  padding: .6rem;
+  margin-block: .8rem;
+}
+
+.grid-frame svg {
+  display: block;
+  margin: 0 auto;
+  max-width: 100%;
+  height: auto;
+}
+
+#edit-grid .edge-hit {
+  fill: transparent;
+  cursor: pointer;
+  pointer-events: all;
+}
+
+#edit-grid .edge-hit:hover {
+  fill: rgba(255, 210, 74, .16);
+}
+
+.result-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: .7rem;
+  margin-block: .8rem;
+}
+
+.metric {
+  border: 1px solid #43555a;
+  border-radius: .55rem;
+  padding: .7rem .9rem;
+  background: #122026;
+  display: grid;
+  gap: .15rem;
+}
+
+.metric-value {
+  font-size: 1.55rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.metric-label {
+  color: #c6d0cc;
+  font-size: .82rem;
+}
+
+.metric.blue .metric-value { color: #7fb0ff; }
+.metric.orange .metric-value { color: #ffb86b; }
+.metric.ok .metric-value { color: #7fe3b4; }
+
+.legend {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  align-items: center;
+  color: #c6d0cc;
+  font-size: .86rem;
+  margin-block: .4rem .8rem;
+}
+
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+}
+
+.swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  display: inline-block;
+  border: 1px solid rgba(255, 255, 255, .25);
+}
+
+.swatch.cavity { background: #0b1418; }
+.swatch.low { background: #4f86f7; }
+.swatch.high { background: #f0a35e; }
+.swatch.original {
+  background: #39d98a;
+  box-shadow: inset 0 0 0 2px #0b1418;
+}
+
+.line {
+  width: 22px;
+  height: 0;
+  border-top: 4px solid;
+  display: inline-block;
+}
+
+.line.gold { border-top-color: #ffd24a; }
+.line.parting { border-top-color: #f4f8ff; border-top-width: 3px; }
+.line.forbidden {
+  border-top-color: #ff5d5d;
+  border-top-style: dashed;
+}
+
+.layer-text {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: .95rem;
+  line-height: 1.7;
+  background: #0c1519;
+  border: 1px solid #33444a;
+  border-radius: .5rem;
+  padding: .7rem .9rem;
+  white-space: pre;
+}
+
+.download-row {
+  display: flex;
+  gap: .8rem;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: .9rem;
+}
+
+.error-panel {
+  border-color: #8a4a3f;
+  background: #2a1a17;
+}
+
+.verify-banner {
+  border-radius: .55rem;
+  padding: .8rem 1rem;
+  margin-block: .8rem;
+  font-weight: 700;
+  border: 1px solid;
+}
+
+.verify-banner.accept {
+  color: #9ff0c8;
+  background: #14301f;
+  border-color: #2f7a52;
+}
+
+.verify-banner.reject {
+  color: #ffc4b8;
+  background: #331914;
+  border-color: #8a4a3f;
+}
+
+.verify-summary {
+  display: flex;
+  gap: .6rem;
+  flex-wrap: wrap;
+  margin-block: .6rem;
+}
+
+.count-chip {
+  border-radius: 999px;
+  padding: .25em .8em;
+  font-size: .85rem;
+  border: 1px solid #59696e;
+  background: #10191d;
+  font-variant-numeric: tabular-nums;
+}
+
+.count-chip.bad {
+  border-color: #a85a4a;
+  color: #ffb9a7;
+  background: #2a1a17;
+}
+
+.findings {
+  display: grid;
+  gap: .7rem;
+}
+
+.finding {
+  border: 1px solid #43555a;
+  border-left-width: 4px;
+  border-radius: .5rem;
+  padding: .7rem .9rem;
+  background: #122026;
+}
+
+.finding.kind-missing { border-left-color: #9aa7ad; }
+.finding.kind-intrusion { border-left-color: #ff5d5d; }
+.finding.kind-overlap { border-left-color: #c77dff; }
+.finding.kind-pull { border-left-color: #ff9f43; }
+.finding.kind-forbidden { border-left-color: #ffd24a; }
+
+.finding h3 {
+  margin: 0 0 .35rem;
+  font-size: 1rem;
+}
+
+.finding .msg {
+  color: #d6ded9;
+  margin: 0 0 .5rem;
+}
+
+.coord-chips {
+  display: flex;
+  gap: .35rem;
+  flex-wrap: wrap;
+  margin-block: .3rem;
+}
+
+.coord-chip {
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: .8rem;
+  background: #0c1519;
+  border: 1px solid #3a4b51;
+  border-radius: .35rem;
+  padding: .12em .5em;
+  color: #cfe0ff;
+}
+
+.finding details {
+  margin-top: .4rem;
+}
+
+.finding details summary {
+  cursor: pointer;
+  color: var(--accent, #aac8ff);
+  font-size: .88rem;
+}
+
+.event-line {
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: .82rem;
+  color: #e8d9c8;
+  margin: .15rem 0;
+}
+
+.footer p {
+  color: #9fb0ab;
+  font-size: .85rem;
+}
+
+@media (max-width: 760px) {
+  .dim-row,
+  .margin-row,
+  .crop-row {
+    align-items: stretch;
+  }
+  .file-btn {
+    width: 100%;
+  }
+}

@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>体窗 · 条形展件两片直抽模</title>
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/mold.css">
+  </head>
+  <body>
+    <header>
+      <div class="shell mold-header">
+        <div>
+          <h1>体窗 · 条形展件两片直抽模</h1>
+          <p>以 X 最快的 X×Z 二值 RAW 为坯料（X≤4、Z≤6），按各轴正反余量外扩取并集得到模腔；把其余格恰好分给低 Z（−Z 直抽）与高 Z（+Z 直抽）两半，最少接缝、字典序裁决，并可载入外部半模 RAW 验件定位缺陷。</p>
+        </div>
+        <nav class="topnav">
+          <a href="/">体素绘制台</a>
+          <a href="/mold.html" aria-current="page">两片直抽模</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="shell mold-main">
+      <div class="toolbar">
+        <button id="load-demo" type="button">载入示例条形坯料与禁缝</button>
+        <button id="solve" type="button" class="primary" disabled>求最少接缝方案</button>
+        <span id="status" role="status" aria-live="polite"></span>
+      </div>
+
+      <div id="no-solution" class="panel error-panel" hidden>
+        <h2>不出方案</h2>
+        <p id="no-solution-reason"></p>
+        <p class="hint">请按原因调整阈值、余量、坯料尺寸或禁缝格边后重试；本页不提供半模 RAW 下载。</p>
+      </div>
+
+      <section class="panel" id="step-blank">
+        <h2><span class="step-no">1</span>坯料、阈值与外扩余量</h2>
+        <div class="dim-row">
+          <label class="dim">X 格数（≤4）
+            <input id="dim-x" type="number" min="1" max="4" step="1" value="4">
+          </label>
+          <label class="dim">Z 格数（≤6）
+            <input id="dim-z" type="number" min="1" max="6" step="1" value="6">
+          </label>
+          <label class="dim">非零阈值（1–255）
+            <input id="threshold" type="number" min="1" max="255" step="1" value="1">
+          </label>
+          <label class="file-btn">载入坯料 RAW（X·Z 字节，X 最快）
+            <input id="raw-file" type="file" accept=".raw,.bin,application/octet-stream">
+          </label>
+        </div>
+        <div class="margin-row">
+          <span class="group-label">各轴正反两侧外扩余量（格，非负整数）：</span>
+          <label class="dim small">−X
+            <input id="m-xn" type="number" min="0" max="64" step="1" value="0">
+          </label>
+          <label class="dim small">+X
+            <input id="m-xp" type="number" min="0" max="64" step="1" value="0">
+          </label>
+          <label class="dim small">−Z（低侧）
+            <input id="m-zn" type="number" min="0" max="64" step="1" value="0">
+          </label>
+          <label class="dim small">+Z（高侧）
+            <input id="m-zp" type="number" min="0" max="64" step="1" value="0">
+          </label>
+        </div>
+        <p id="raw-info" class="hint">尚未载入 RAW。可点“载入示例条形坯料与禁缝”快速体验，或选择本地 X·Z 字节 RAW。</p>
+        <div class="crop-row">
+          <span class="group-label">Z 查看裁切（仅影响显示范围，不参与求解/验件）：</span>
+          <label class="dim small">起 z≥
+            <input id="view-lo" type="number" min="0" step="1" value="0">
+          </label>
+          <label class="dim small">止 z≤
+            <input id="view-hi" type="number" min="0" step="1" value="5">
+          </label>
+          <button id="view-reset" type="button" class="ghost">恢复全部 Z 层</button>
+        </div>
+      </section>
+
+      <section class="panel" id="step-mark">
+        <h2><span class="step-no">2</span>模腔预览与禁缝格边标记</h2>
+        <p class="hint">绿色实心核 = 达到阈值的原件格；深色区域 = 余量外扩并集得到的模腔。<strong>点击格网中的任意格边</strong>可切换“禁缝”标记（红色虚线 + ✕）；禁缝边上不允许出现分模接缝。再次点击取消。</p>
+        <div class="grid-frame">
+          <svg id="edit-grid" role="img" aria-label="X-Z 格网与禁缝格边标记"></svg>
+        </div>
+        <div class="mark-row">
+          <span id="forbidden-info" class="hint">已标 0 条禁缝格边。</span>
+          <button id="clear-forbidden" type="button" class="ghost">清除全部禁缝</button>
+        </div>
+      </section>
+
+      <section class="panel" id="step-result" hidden>
+        <h2><span class="step-no">3</span>最优两片直抽模与分模线</h2>
+        <div class="result-summary">
+          <div class="metric"><span class="metric-value" id="m-seams">–</span><span class="metric-label">最少分模接缝（对）</span></div>
+          <div class="metric"><span class="metric-value" id="m-cavity">–</span><span class="metric-label">模腔格数</span></div>
+          <div class="metric blue"><span class="metric-value" id="m-low">–</span><span class="metric-label">低 Z 半模格（−Z 抽）</span></div>
+          <div class="metric orange"><span class="metric-value" id="m-high">–</span><span class="metric-label">高 Z 半模格（+Z 抽）</span></div>
+          <div class="metric ok"><span class="metric-value" id="m-time">–</span><span class="metric-label">求解耗时 / 候选数</span></div>
+        </div>
+        <div class="grid-frame">
+          <svg id="result-grid" role="img" aria-label="模腔、两半分配与分模线"></svg>
+        </div>
+        <div class="legend">
+          <span><i class="swatch cavity"></i>模腔 C</span>
+          <span><i class="swatch low"></i>低 Z 半模（沿 −Z）</span>
+          <span><i class="swatch high"></i>高 Z 半模（沿 +Z）</span>
+          <span><i class="swatch original"></i>原件 P（阈值格）</span>
+          <span><i class="line gold"></i>分模接缝壁面</span>
+          <span><i class="line parting"></i>两半贴合分界</span>
+          <span><i class="line forbidden"></i>禁缝格边</span>
+        </div>
+        <h3>分层归属（自顶向下 z 递减；C=模腔，L=低Z半模，H=高Z半模）</h3>
+        <div id="layer-text" class="layer-text scroll"></div>
+        <div class="download-row">
+          <button id="download-low" type="button" class="primary">下载低 Z 半模 RAW（同尺寸二值，255 料 / 0 空）</button>
+          <button id="download-high" type="button" class="primary">下载高 Z 半模 RAW（同尺寸二值，255 料 / 0 空）</button>
+          <span class="hint" id="download-name"></span>
+        </div>
+      </section>
+
+      <section class="panel" id="step-verify">
+        <h2><span class="step-no">4</span>载入外部一对同规格半模 RAW 验件</h2>
+        <p class="hint">分别选择外部制作的低 Z（−Z 抽）与高 Z（+Z 抽）半模 RAW，尺寸须与当前 X×Z 一致、X 最快。系统按当前模腔与禁缝逐条核验，<strong>接受接缝更多但合格的实物</strong>，并定位缺料、侵入模腔、两半重叠、抽离受阻与禁缝上的接缝。</p>
+        <div class="dim-row">
+          <label class="file-btn">外部低 Z 半模 RAW
+            <input id="ext-low-file" type="file" accept=".raw,.bin,application/octet-stream">
+          </label>
+          <label class="file-btn">外部高 Z 半模 RAW
+            <input id="ext-high-file" type="file" accept=".raw,.bin,application/octet-stream">
+          </label>
+          <button id="verify" type="button" class="primary" disabled>按当前模腔与禁缝验件</button>
+        </div>
+        <p id="ext-info" class="hint">尚未载入外部半模。</p>
+        <div id="verify-banner" class="verify-banner" hidden></div>
+        <div id="verify-summary" class="verify-summary"></div>
+        <div id="findings" class="findings"></div>
+      </section>
+    </main>
+
+    <footer class="shell footer">
+      <p>规则：X≤4、Z≤6；阈值格为原件，按 X±/Z± 非负整格余量外扩取并集为模腔；模腔为空或触坯料外缘不出方案；其余格恰好分给一侧，z=0 层归低 Z 半模、z=Z−1 层归高 Z 半模；两半沿 −Z/+Z 直抽且不侵入对方或模腔；异侧承托的每对共边腔壁面计一道接缝，禁缝格边不得有接缝；接缝最少，并列按 RAW 格序把首个不同格判给低 Z 半模。Z 裁切仅影响查看。</p>
+    </footer>
+
+    <script type="module" src="/mold.js"></script>
+  </body>
+</html>
